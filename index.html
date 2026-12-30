@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#d9480f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>كسوة ديليفري — Kaswah Delivery</title>
+<style>
+:root {
+  --bg: #fffaf5;
+  --surface: #ffffff;
+  --surface-2: #fff1e6;
+  --ink: #1e1510;
+  --muted: #6b584d;
+  --primary: #d9480f;
+  --primary-2: #f76707;
+  --gold: #f59f00;
+  --ok: #1b8a5a;
+  --warn: #d97706;
+  --bad: #c92a2a;
+  --line: #ead8c9;
+  --shadow: 0 10px 28px rgba(66, 26, 5, 0.08);
+  --radius: 18px;
+}
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; min-height: 100vh; overflow-x: hidden; }
+button, input, select, textarea { font-family: inherit; }
+button { cursor: pointer; border: none; background: none; color: inherit; }
+input, select, textarea { width: 100%; border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; color: var(--ink); font-size: 14px; outline: none; }
+input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+.ambient-bg {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(255, 146, 43, 0.16), transparent 42%),
+    radial-gradient(circle at 85% 75%, rgba(217, 72, 15, 0.14), transparent 48%),
+    var(--bg);
+}
+.orb {
+  position: absolute; border-radius: 50%; filter: blur(28px); opacity: .55;
+  animation: floatOrb 12s ease-in-out infinite alternate;
+}
+.orb.a { width: 260px; height: 260px; top: -60px; right: -50px; background: rgba(247, 103, 7, 0.22); }
+.orb.b { width: 220px; height: 220px; bottom: 8%; left: -40px; background: rgba(245, 159, 0, 0.22); animation-delay: -4s; }
+@keyframes floatOrb {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(-18px, 24px, 0) scale(1.12); }
+}
+
+#splash {
+  position: fixed; inset: 0; z-index: 9999;
+  background: radial-gradient(circle at 50% 35%, #ff922b 0%, #d9480f 55%, #4a1403 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: #fff; text-align: center; padding: 24px;
+  transition: opacity .45s ease, transform .45s ease;
+}
+#splash.hide { opacity: 0; transform: scale(1.05); pointer-events: none; }
+.steam-wrap { position: relative; width: 164px; height: 164px; display: grid; place-items: center; margin-bottom: 12px; perspective: 600px; }
+.steam {
+  position: absolute; top: 6px; width: 16px; height: 48px; border-radius: 50%;
+  background: rgba(255,255,255,.45); filter: blur(7px);
+  animation: steamUp 2.4s infinite ease-in-out;
+}
+.steam:nth-child(2) { left: 45%; animation-delay: .55s; height: 56px; }
+.steam:nth-child(3) { right: 24%; animation-delay: 1.1s; height: 42px; }
+@keyframes steamUp {
+  0% { transform: translateY(20px) scaleX(.8); opacity: 0; }
+  45% { opacity: .9; }
+  100% { transform: translateY(-34px) scaleX(1.4); opacity: 0; }
+}
+.splash-logo { animation: pop3d 1.8s ease-out infinite alternate; transform-style: preserve-3d; }
+@keyframes pop3d {
+  0% { transform: scale(.92) rotateY(-8deg); }
+  100% { transform: scale(1.04) rotateY(8deg); }
+}
+.splash-title { font-size: 32px; font-weight: 900; letter-spacing: -.5px; margin: 4px 0; text-shadow: 0 4px 18px rgba(0,0,0,.28); }
+.splash-sub { font-size: 14px; opacity: .94; margin-bottom: 14px; }
+.splash-qr { background: rgba(255,255,255,.95); color: var(--ink); padding: 8px 12px; border-radius: 16px; margin-bottom: 16px; display: inline-flex; align-items: center; gap: 10px; box-shadow: 0 10px 24px rgba(0,0,0,.22); }
+.splash-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.pill-btn { background: rgba(255,255,255,.2); backdrop-filter: blur(6px); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 800; border: 1px solid rgba(255,255,255,.35); }
+
+#announcement {
+  background: linear-gradient(90deg, #2b1409, #6b270a, #2b1409);
+  color: #ffe8cc; font-size: 12.5px; font-weight: 700; padding: 7px 14px; text-align: center;
+  display: none;
+}
+header.topbar {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(255,250,245,.94); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.brand { display: flex; align-items: center; gap: 10px; user-select: none; }
+.brand-name { font-weight: 900; font-size: 17px; color: var(--primary); line-height: 1.1; }
+.brand-tag { font-size: 11px; color: var(--muted); }
+.top-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.chip {
+  padding: 7px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: var(--surface-2); color: var(--ink); border: 1px solid var(--line);
+  display: inline-flex; align-items: center; gap: 5px;
+}
+.chip.ok { background: #e6f7ef; color: var(--ok); border-color: #b5e6cf; }
+
+main { max-width: 920px; margin: 0 auto; padding: 16px 14px 96px; }
+.hidden { display: none !important; }
+
+.hero-picker {
+  position: relative; overflow: hidden;
+  background: linear-gradient(135deg, #fff1e6 0%, #ffe0c4 100%);
+  border: 1.5px solid #f5c7a3; border-radius: 24px; padding: 22px 18px;
+  box-shadow: var(--shadow); margin-bottom: 18px; text-align: center;
+}
+.hero-picker h1 { margin: 0 0 6px; font-size: 24px; font-weight: 900; color: #4a1704; }
+.hero-picker p { margin: 0 0 18px; color: var(--muted); font-size: 14px; }
+.role-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 640px) { .role-grid { grid-template-columns: 1.4fr 1fr 1fr; } }
+.role-card {
+  background: var(--surface); border: 2px solid var(--line); border-radius: 20px;
+  padding: 18px 16px; text-align: right; display: flex; flex-direction: column; gap: 6px;
+  box-shadow: 0 6px 18px rgba(0,0,0,.04); transition: transform .18s, border-color .18s;
+}
+.role-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+.role-card.customer {
+  background: linear-gradient(135deg, #d9480f, #f76707); color: #fff; border-color: transparent;
+}
+.role-card .title { font-size: 19px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+.role-card .desc { font-size: 13px; opacity: .9; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 14px; box-shadow: 0 4px 16px rgba(40,18,5,.04); margin-bottom: 12px;
+}
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.card-title { font-size: 16px; font-weight: 800; margin: 0; }
+.muted { color: var(--muted); font-size: 12.5px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 640px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+.grid-3 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+@media (min-width: 640px) { .grid-3 { grid-template-columns: repeat(4, 1fr); } }
+
+.btn {
+  padding: 10px 14px; border-radius: 12px; font-weight: 800; font-size: 13.5px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: transform .12s, opacity .15s; text-decoration: none;
+}
+.btn:active { transform: scale(.97); }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-ok { background: var(--ok); color: #fff; }
+.btn-warn { background: var(--warn); color: #fff; }
+.btn-bad { background: var(--bad); color: #fff; }
+.btn-soft { background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
+.btn-wa { background: #128c7e; color: #fff; }
+.btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 10px; }
+
+.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.dot.open { background: #16a34a; box-shadow: 0 0 0 4px rgba(22,163,74,.18); }
+.dot.closed { background: #9ca3af; }
+
+.tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
+.tab { padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; background: var(--surface-2); color: var(--muted); white-space: nowrap; }
+.tab.active { background: var(--primary); color: #fff; }
+
+.stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px; }
+.stat .num { font-size: 22px; font-weight: 900; color: var(--primary); }
+.stat .lbl { font-size: 11.5px; color: var(--muted); }
+
+.progress-bar { height: 10px; background: #f1e4d8; border-radius: 999px; overflow: hidden; margin: 8px 0; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--gold)); transition: width .35s; }
+.steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+.step { font-size: 10.5px; text-align: center; padding: 6px 4px; border-radius: 10px; background: #f5ece4; color: var(--muted); font-weight: 700; }
+.step.done { background: #e6f7ef; color: var(--ok); }
+.step.active { background: var(--primary); color: #fff; }
+
+.cart-bar {
+  position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+  width: min(880px, calc(100% - 24px)); z-index: 50;
+  background: #1e1510; color: #fff; border-radius: 18px; padding: 12px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  box-shadow: 0 14px 34px rgba(0,0,0,.28);
+}
+
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 120; background: rgba(20,10,4,.58);
+  backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 14px;
+}
+.modal {
+  width: min(520px, 100%); max-height: 88vh; overflow-y: auto;
+  background: var(--surface); border-radius: 22px; padding: 18px; box-shadow: var(--shadow);
+}
+.toast {
+  position: fixed; bottom: 84px; left: 50%; transform: translateX(-50%); z-index: 200;
+  background: #1e1510; color: #fff; padding: 10px 16px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; box-shadow: 0 10px 24px rgba(0,0,0,.25);
+}
+.qr-box { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.badge { font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 800; background: var(--surface-2); color: var(--muted); }
+.badge.ok { background: #e6f7ef; color: var(--ok); }
+.badge.warn { background: #fff4e6; color: var(--warn); }
+.badge.bad { background: #ffe3e3; color: var(--bad); }
+.empty { text-align: center; padding: 28px 14px; color: var(--muted); border: 1.5px dashed var(--line); border-radius: 16px; }
+.check-inline { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.check-inline input { width: auto; }
+</style>
+</head>
+<body>
+
+<div class="ambient-bg" aria-hidden="true">
+  <div class="orb a"></div>
+  <div class="orb b"></div>
+</div>
+
+<div id="announcement"></div>
+
+<div id="splash">
+  <div class="steam-wrap">
+    <span class="steam"></span><span class="steam"></span><span class="steam"></span>
+    <svg class="splash-logo" width="124" height="124" viewBox="0 0 120 120" fill="none">
+      <circle cx="60" cy="60" r="56" fill="#fff" fill-opacity=".18" stroke="#ffe066" stroke-width="3"/>
+      <ellipse cx="60" cy="76" rx="36" ry="12" fill="#4a1403" fill-opacity=".35"/>
+      <path d="M24 66h72c0 18-15 30-36 30S24 84 24 66z" fill="#fff"/>
+      <path d="M18 66h84" stroke="#ffe066" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="46" cy="52" r="7" fill="#ffd43b"/>
+      <circle cx="66" cy="48" r="9" fill="#ff922b"/>
+      <circle cx="76" cy="57" r="5" fill="#fff3bf"/>
+    </svg>
+  </div>
+  <div class="splash-title">كسوة ديليفري</div>
+  <div class="splash-sub">مشهد طعام دافئ وتوصيل سريع — سحابي + احتياطي واتساب</div>
+  <div class="splash-qr" id="splashQrWrap"></div>
+  <div class="splash-actions">
+    <button class="pill-btn" id="btnMuteSplash">🔊 الصوت: مفعّل</button>
+    <button class="pill-btn" id="btnSkipSplash">دخول مباشر وإيقاف الصوت ←</button>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="brand" id="brandSecret" title="كسوة ديليفري">
+    <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
+      <rect width="48" height="48" rx="14" fill="#d9480f"/>
+      <path d="M10 28h28c0 7-6 12-14 12s-14-5-14-12z" fill="#fff"/>
+      <circle cx="24" cy="19" r="5" fill="#ffd43b"/>
+    </svg>
+    <div>
+      <div class="brand-name">كسوة ديليفري</div>
+      <div class="brand-tag" id="roleLabel">مزامنة Supabase + واتساب</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="chip" id="cloudBadge">☁️ جاري الربط...</span>
+    <button class="chip ok" id="btnQuickOrderStatus" title="حالة طلبي">📍 حالة طلبي</button>
+    <button class="chip ok" id="btnSoundToggle" title="الصوت">🔊</button>
+    <button class="chip hidden" id="btnSwitchRole">خروج / تبديل</button>
+  </div>
+</header>
+
+<main>
+  <section id="viewPicker">
+    <div class="hero-picker">
+      <h1>أهلاً بك في كسوة ديليفري</h1>
+      <p>اطلب وجبتك المفضلة كزائر فوراً، أو ادخل بحساب المطعم أو السائق</p>
+      <div class="role-grid">
+        <button class="role-card customer" id="pickCustomer">
+          <div class="title">🍔 زبون — اطلب الآن</div>
+          <div class="desc">تصفح المطاعم، اجمع النقاط، وتابع طلبك لحظة بلحظة بدون تسجيل</div>
+        </button>
+        <button class="role-card" id="pickRestaurant">
+          <div class="title">🍽️ مطعم</div>
+          <div class="desc">إدارة المنيو، حالة الفتح/الإغلاق، واستقبال الطلبات بصوت وتنبيه</div>
+        </button>
+        <button class="role-card" id="pickDriver">
+          <div class="title">🛵 ديليفري</div>
+          <div class="desc">استقبال الطلبات الموزعة تلقائياً، اتصال مباشر، وتحديث التوصيل</div>
+        </button>
+      </div>
+    </div>
+    <div id="quietPromoCard" class="card hidden"></div>
+  </section>
+
+  <section id="viewCustomer" class="hidden">
+    <div class="tabs">
+      <button class="tab active" data-ctab="menu">🍽️ المطاعم</button>
+      <button class="tab" data-ctab="orders">📦 طلباتي</button>
+      <button class="tab" data-ctab="loyalty">🎁 النقاط والهدايا</button>
+    </div>
+
+    <div id="cTabMenu">
+      <div id="customerRestaurants"></div>
+      <div id="customerMenuPanel" class="card hidden">
+        <div class="card-head">
+          <div>
+            <h3 class="card-title" id="activeRestTitle"></h3>
+            <div class="muted" id="activeRestMeta"></div>
+          </div>
+          <button class="btn btn-soft btn-sm" id="btnBackToRests">← كل المطاعم</button>
+        </div>
+        <div id="activeRestItems"></div>
+      </div>
+    </div>
+
+    <div id="cTabOrders" class="hidden">
+      <div id="customerOrdersList"></div>
+    </div>
+
+    <div id="cTabLoyalty" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <h3 class="card-title">حساب النقاط (مربوط برقم الموبايل)</h3>
+          <span class="badge ok" id="loyaltyStatusBadge">زائر</span>
+        </div>
+        <div class="row">
+          <input id="loyaltyPhoneInput" placeholder="09xxxxxxxx أو 9639xxxxxxxx" style="flex:1;min-width:190px">
+          <button class="btn btn-primary btn-sm" id="btnSendOtp">إرسال كود تحقق</button>
+        </div>
+        <div id="otpBox" class="row hidden" style="margin-top:8px">
+          <input id="otpCodeInput" placeholder="أدخل كود 4 أرقام" style="max-width:160px">
+          <button class="btn btn-ok btn-sm" id="btnVerifyOtp">تأكيد وربط النقاط</button>
+          <span class="muted" id="otpHint"></span>
+        </div>
+        <div style="margin-top:12px">
+          <div class="row" style="justify-content:space-between">
+            <strong>رصيدك الحالي: <span id="loyaltyPointsVal">0</span> نقطة</strong>
+            <span class="muted" id="loyaltyNextGoal"></span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="loyaltyProgress" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:8px">كتالوج الهدايا والعروض</h3>
+        <div id="rewardsCatalog"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:8px">📩 إرسال شكوى أو ملاحظة للإدارة</h3>
+        <input id="complaintOrderCode" placeholder="رقم الطلب (اختياري)" style="margin-bottom:8px">
+        <textarea id="complaintText" rows="2" placeholder="اكتب شكواك أو ملاحظتك هنا..." style="margin-bottom:8px"></textarea>
+        <div class="row">
+          <button class="btn btn-warn btn-sm" id="btnSendComplaint">إرسال للإدارة</button>
+          <a class="btn btn-wa btn-sm" id="btnComplaintWa" target="_blank" rel="noopener" href="#">واتساب الإدارة</a>
+          <a class="btn btn-soft btn-sm" id="btnComplaintSms" href="#">SMS للإدارة</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewRestaurant" class="hidden">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3 class="card-title" id="restPanelName">المطعم</h3>
+          <div class="muted" id="restPanelPhone"></div>
+        </div>
+        <button class="btn" id="btnToggleRestOpen" style="padding:12px 20px;font-size:15px"></button>
+      </div>
+      <div class="row">
+        <button class="btn btn-soft btn-sm" id="btnStopAlarmRest">🔕 إيقاف التنبيه</button>
+        <button class="btn btn-soft btn-sm" id="btnChangeRestPin">🔑 تغيير PIN</button>
+        <span class="muted" id="restQrWrap"></span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-rtab="orders">📥 الطلبات الواردة</button>
+      <button class="tab" data-rtab="menu">📋 إدارة المنيو</button>
+    </div>
+
+    <div id="rTabOrders"><div id="restOrdersList"></div></div>
+    <div id="rTabMenu" class="hidden">
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:8px">إضافة صنف</h3>
+        <div class="grid-2">
+          <input id="itemNameInput" placeholder="اسم الوجبة أو المادة">
+          <input id="itemPriceInput" type="number" min="0" placeholder="السعر (ل.س)">
+          <input id="itemExtrasInput" placeholder="الإضافات (مفصولة بفاصلة)">
+          <button class="btn btn-primary" id="btnSaveMenuItem">💾 حفظ الصنف</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:8px">أصناف المطعم</h3>
+        <div id="restMenuList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="viewDriver" class="hidden">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h3 class="card-title" id="driverPanelName">السائق</h3>
+          <div class="muted" id="driverPanelPhone"></div>
+        </div>
+        <button class="btn" id="btnToggleDriverAvail"></button>
+      </div>
+      <div class="row">
+        <button class="btn btn-soft btn-sm" id="btnStopAlarmDriver">🔕 إيقاف التنبيه</button>
+        <button class="btn btn-soft btn-sm" id="btnChangeDriverPin">🔑 تغيير PIN</button>
+        <span class="muted" id="driverQrWrap"></span>
+      </div>
+    </div>
+    <div id="driverOrdersList"></div>
+  </section>
+
+  <section id="viewAdmin" class="hidden">
+    <div class="tabs">
+      <button class="tab active" data-atab="stats">📊 الإحصائيات والشكاوى</button>
+      <button class="tab" data-atab="partners">🏪 المطاعم والسائقين</button>
+      <button class="tab" data-atab="loyalty">🎁 النقاط والرسائل</button>
+      <button class="tab" data-atab="security">🛡️ الأمان والنسخ</button>
+    </div>
+
+    <div id="aTabStats">
+      <div class="grid-3" id="adminStatsGrid" style="margin-bottom:12px"></div>
+      <div class="card"><h3 class="card-title" style="margin-bottom:8px">أداء المطاعم والسائقين</h3><div id="adminPerfList"></div></div>
+      <div class="card"><h3 class="card-title" style="margin-bottom:8px">📩 الشكاوى والملاحظات</h3><div id="adminComplaintsList"></div></div>
+      <div class="card"><h3 class="card-title" style="margin-bottom:8px">سجل الطلبات</h3><div id="adminOrdersList"></div></div>
+    </div>
+
+    <div id="aTabPartners" class="hidden">
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:8px">إضافة مطعم جديد</h3>
+        <div class="grid-2">
+          <input id="newRestName" placeholder="اسم المطعم">
+          <input id="newRestPhone" placeholder="رقم الموبايل (09xxxxxxxx)">
+          <input id="newRestPin" placeholder="رمز الدخول PIN">
+          <button class="btn btn-primary" id="btnAddRest">+ إضافة مطعم</button>
+        </div>
+      </div>
+      <div class="card"><h3 class="card-title" style="margin-bottom:8px">المطاعم المسجلة</h3><div id="adminRestList"></div></div>
+
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:8px">إضافة سائق جديد</h3>
+        <div class="grid-2">
+          <input id="newDriverName" placeholder="اسم السائق">
+          <input id="newDriverPhone" placeholder="رقم الموبايل (09xxxxxxxx)">
+          <input id="newDriverPin" placeholder="رمز الدخول PIN">
+          <button class="btn btn-ok" id="btnAddDriver">+ إضافة سائق</button>
+        </div>
+      </div>
+      <div class="card"><h3 class="card-title" style="margin-bottom:8px">السائقون المسجلون</h3><div id="adminDriverList"></div></div>
+    </div>
+
+    <div id="aTabLoyalty" class="hidden">
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:8px">إعدادات التوصيل والنقاط</h3>
+        <div class="grid-2">
+          <div><label class="muted">أجرة التوصيل (ل.س)</label><input id="cfgDeliveryFee" type="number" min="0"></div>
+          <div><label class="muted">نقاط لكل طلب مكتمل</label><input id="cfgPointsPerOrder" type="number" min="0"></div>
+          <div><label class="muted">نسبة نقاط من الفاتورة (%)</label><input id="cfgPointsPercent" type="number" min="0" max="100"></div>
+          <div><label class="muted">رقم الإدارة للشكاوى</label><input id="cfgAdminPhone" placeholder="09xxxxxxxx"></div>
+        </div>
+        <div style="margin-top:8px"><label class="muted">إعلان أعلى الموقع</label><input id="cfgAnnouncement"></div>
+        <div style="margin-top:8px"><label class="muted">رسالة التذكير الهادئة</label><input id="cfgPromoMsg"></div>
+        <button class="btn btn-primary" id="btnSaveSettings" style="margin-top:10px">💾 حفظ الإعدادات</button>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:8px">إضافة هدية / مكافأة</h3>
+        <div class="grid-2">
+          <input id="rewTitle" placeholder="عنوان الهدية">
+          <input id="rewCost" type="number" min="1" placeholder="النقاط المطلوبة">
+          <select id="rewType">
+            <option value="free_delivery">توصيل مجاني</option>
+            <option value="discount">خصم ثابت (ل.س)</option>
+            <option value="perk">إضافة مجانية / VIP</option>
+          </select>
+          <input id="rewValue" type="number" min="0" placeholder="قيمة الخصم (ل.س)">
+        </div>
+        <button class="btn btn-ok" id="btnAddReward" style="margin-top:8px">+ إضافة هدية</button>
+        <div id="adminRewardsList" style="margin-top:10px"></div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:8px">تعديل نقاط زبون</h3>
+        <div class="row">
+          <input id="adjPhone" placeholder="رقم الزبون" style="flex:1;min-width:160px">
+          <input id="adjDelta" type="number" placeholder="+20 أو -10" style="max-width:130px">
+          <button class="btn btn-soft btn-sm" id="btnAdjustPoints">تطبيق</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="aTabSecurity" class="hidden">
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:8px">تغيير كلمة سر الإدارة</h3>
+        <div class="row">
+          <input id="newAdminPin" type="password" placeholder="كلمة السر الجديدة" style="flex:1;min-width:180px">
+          <button class="btn btn-primary" id="btnChangeAdminPin">تحديث كلمة السر</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:8px">النسخ الاحتياطي والأرشفة</h3>
+        <div class="row">
+          <button class="btn btn-soft" id="btnExportJson">⬇️ تصدير JSON</button>
+          <label class="btn btn-soft" style="cursor:pointer">⬆️ استيراد JSON <input type="file" id="importJsonFile" accept=".json" class="hidden"></label>
+          <button class="btn btn-warn" id="btnArchiveOrders">🗄️ أرشفة الطلبات القديمة</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="cartBar" class="cart-bar hidden">
+  <div>
+    <div style="font-weight:900" id="cartSummaryText">0 أصناف — 0 ل.س</div>
+    <div style="font-size:11.5px;opacity:.8" id="cartDiscountText"></div>
+  </div>
+  <button class="btn btn-primary" id="btnOpenCheckout">إتمام الطلب ←</button>
+</div>
+
+<div id="modalBackdrop" class="modal-backdrop hidden"><div class="modal" id="modalBox"></div></div>
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  const SUPABASE_URL = 'https://bnofecnkmvetdncaxznd.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_n3XMJyhPyg5QHJh3s5zq7Q_qzkrhaxx';
+  const WHATSAPP_PHONE = '963XXXXXXXXX'; // ضع رقم واتساب المطعم/الإدارة مع الرمز الدولي بدون +
+
+  const STORAGE_KEY = 'kaswah_delivery_v1';
+  const SESSION_KEY = 'kaswah_session_v1';
+  const channel = ('BroadcastChannel' in window) ? new BroadcastChannel('kaswah_sync_v1') : null;
+  const sb = (window.supabase && window.supabase.createClient)
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+    : null;
+
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const normPhone = (p) => String(p || '').replace(/[^\d]/g, '').replace(/^00963/, '963').replace(/^09/, '9639');
+  const fmtSYP = (n) => (Number(n) || 0).toLocaleString('ar-SY') + ' ل.س';
+  const nowIso = () => new Date().toISOString();
+
+  function hashPin(pin) {
+    let h1 = 0x811c9dc5, h2 = 0x01000193;
+    const str = 'kaswah_salt::' + String(pin);
+    for (let i = 0; i < str.length; i++) {
+      const ch = str.charCodeAt(i);
+      h1 ^= ch; h1 = Math.imul(h1, 0x01000193);
+      h2 ^= ch + i; h2 = Math.imul(h2, 0x85ebca6b);
+    }
+    return (h1 >>> 0).toString(16).padStart(8,'0') + (h2 >>> 0).toString(16).padStart(8,'0');
+  }
+
+  function defaultState() {
+    return {
+      restaurants: [], drivers: [], orders: [], complaints: [], archivedOrdersCount: 0, customers: {},
+      rewards: [
+        { id: 'r1', title: 'توصيل مجاني', cost: 40, type: 'free_delivery', value: 0, active: true },
+        { id: 'r2', title: 'خصم 15,000 ل.س', cost: 75, type: 'discount', value: 15000, active: true },
+        { id: 'r3', title: 'أولوية VIP بالتوصيل', cost: 100, type: 'perk', value: 0, active: true }
+      ],
+      settings: {
+        deliveryFee: 15000, pointsPerOrder: 10, pointsPercent: 0, adminPhone: '',
+        announcement: '', promoMsg: 'رصيدك في كسوة ديليفري يقترب من توصيل مجاني — اطلب وجبتك اليوم.',
+        adminPinHash: hashPin('1234')
+      }
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return {
+        ...defaultState(), ...parsed,
+        complaints: Array.isArray(parsed.complaints) ? parsed.complaints : [],
+        settings: { ...defaultState().settings, ...(parsed.settings || {}) }
+      };
+    } catch { return defaultState(); }
+  }
+
+  let state = loadState();
+  function saveState(broadcast = true) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    if (broadcast && channel) channel.postMessage({ type: 'state_updated', at: Date.now() });
+  }
+
+  function setCloudBadge(ok, label) {
+    const b = document.getElementById('cloudBadge');
+    if (!b) return;
+    b.textContent = label;
+    b.classList.toggle('ok', !!ok);
+  }
+
+  function buildWhatsAppOrderUrl(order) {
+    const target = normPhone(state.settings.adminPhone || WHATSAPP_PHONE);
+    const itemsText = (order.items || []).map(i => `• ${i.qty}× ${i.name}`).join('\n');
+    const msg =
+      `طلب جديد - كسوة ديليفري (#${order.code})\n` +
+      `الزبون: ${order.customerName} (${order.customerPhone})\n` +
+      `العنوان: ${order.address || ''}\n` +
+      `الطلبات:\n${itemsText}\n` +
+      `الإجمالي: ${fmtSYP(order.total)}`;
+    return `https://wa.me/${target}?text=${encodeURIComponent(msg)}`;
+  }
+
+  async function syncOrderToSupabase(order) {
+    if (!sb) return { ok: false, fallbackUrl: buildWhatsAppOrderUrl(order) };
+    const itemsSummary = (order.items || []).map(i => `${i.qty}× ${i.name}`).join('، ');
+    const payload = {
+      customer_name: order.customerName,
+      phone: order.customerPhone,
+      items: `${itemsSummary} — ${order.address || ''}`.trim(),
+      total: String(order.total || 0),
+      status: order.status || 'PENDING_RESTAURANT'
+    };
+    const { data, error } = await sb.from('orders').insert([payload]).select().single();
+    if (error) {
+      return { ok: false, error, fallbackUrl: buildWhatsAppOrderUrl(order) };
+    }
+    setCloudBadge(true, '☁️ متصل');
+    return { ok: true, remoteId: data?.id };
+  }
+
+  async function pullCloudOrders() {
+    if (!sb) return;
+    const { data, error } = await sb
+      .from('orders')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(50);
+    if (error) {
+      setCloudBadge(false, '⚠️ وضع محلي/واتساب');
+      return;
+    }
+    setCloudBadge(true, '☁️ متصل');
+    if (!Array.isArray(data) || !data.length) return;
+
+    const existingByCloud = new Map(state.orders.filter(o => o.cloudId).map(o => [String(o.cloudId), o]));
+    let changed = false;
+    for (const row of data) {
+      const key = String(row.id);
+      const local = existingByCloud.get(key);
+      if (local) {
+        if (row.status && row.status !== local.status) {
+          local.status = row.status;
+          local.updatedAt = nowIso();
+          changed = true;
+        }
+      } else {
+        state.orders.unshift({
+          id: 'cloud_' + key,
+          cloudId: key,
+          code: 'KD-' + key.slice(-4),
+          restaurantId: state.restaurants[0]?.id || '',
+          restaurantName: state.restaurants[0]?.name || 'المطعم',
+          customerName: row.customer_name || 'زبون',
+          customerPhone: row.phone || '',
+          address: '',
+          notes: '',
+          items: [{ name: row.items || 'طلب سحابي', qty: 1, price: Number(row.total) || 0, extras: [] }],
+          subtotal: Number(row.total) || 0,
+          deliveryFee: 0,
+          discount: 0,
+          total: Number(row.total) || 0,
+          status: row.status || 'PENDING_RESTAURANT',
+          driverId: '',
+          driverName: '',
+          createdAt: row.created_at || nowIso(),
+          updatedAt: row.created_at || nowIso()
+        });
+        changed = true;
+      }
+    }
+    if (changed) {
+      saveState(false);
+      renderAll();
+    }
+  }
+
+  let session = (() => { try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; } })();
+  function setSession(s) {
+    session = s;
+    if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+    else localStorage.removeItem(SESSION_KEY);
+  }
+
+  let soundEnabled = true;
+  let audioCtx = null;
+  let alarmTimer = null;
+  let activeNodes = [];
+
+  function stopWelcomeAudio() {
+    activeNodes.forEach(n => { try { n.stop(); n.disconnect(); } catch {} });
+    activeNodes = [];
+  }
+
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    if (!audioCtx) audioCtx = new Ctx();
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    return audioCtx;
+  }
+
+  function playTone(freqs = [440, 554.37, 659.25, 880], dur = 0.42) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    stopWelcomeAudio();
+    freqs.forEach((f, idx) => {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = 'sine';
+      o.frequency.value = f;
+      const t = ctx.currentTime + idx * (dur * 0.62);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(0.09, t + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(t); o.stop(t + dur + 0.05);
+      activeNodes.push(o);
+    });
+  }
+
+  function startAlarm() {
+    stopAlarm();
+    if (navigator.vibrate) navigator.vibrate([320, 140, 320]);
+    playTone([587.33, 783.99, 987.77, 783.99], 0.36);
+    alarmTimer = setInterval(() => {
+      if (navigator.vibrate) navigator.vibrate([260, 140, 260]);
+      playTone([587.33, 783.99, 987.77, 783.99], 0.36);
+    }, 3800);
+  }
+  function stopAlarm() {
+    if (alarmTimer) { clearInterval(alarmTimer); alarmTimer = null; }
+    stopWelcomeAudio();
+  }
+
+  function notifyBrowser(title, body) {
+    if ('Notification' in window && Notification.permission === 'granted') {
+      try { new Notification(title, { body }); } catch {}
+    }
+  }
+
+  function makeQrSvg(text, size = 84) {
+    const n = 15, cell = size / n;
+    let h = 2166136261;
+    for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+    let rects = '';
+    for (let r = 0; r < n; r++) {
+      for (let c = 0; c < n; c++) {
+        const finder = (r < 3 && c < 3) || (r < 3 && c >= n - 3) || (r >= n - 3 && c < 3);
+        const bit = finder ? ((r === 0 || r === 2 || r === n-1 || r === n-3 || c === 0 || c === 2 || c === n-1 || c === n-3 || (r === 1 && c === 1)))
+                           : (((h >>> ((r * n + c) % 24)) ^ (r * 7 + c * 13)) & 1);
+        if (bit) rects += `<rect x="${(c*cell).toFixed(1)}" y="${(r*cell).toFixed(1)}" width="${(cell+.4).toFixed(1)}" height="${(cell+.4).toFixed(1)}" fill="#1e1510"/>`;
+      }
+    }
+    return `<div class="qr-box"><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${rects}</svg><span style="font-size:10px;font-weight:800">${esc(text)}</span></div>`;
+  }
+
+  let toastTimer = null;
+  function toast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.remove('hidden');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+  }
+
+  function openModal(html) {
+    document.getElementById('modalBox').innerHTML = html;
+    document.getElementById('modalBackdrop').classList.remove('hidden');
+  }
+  function closeModal() { document.getElementById('modalBackdrop').classList.add('hidden'); }
+  window.closeModal = closeModal;
+  document.getElementById('modalBackdrop').addEventListener('click', (e) => { if (e.target.id === 'modalBackdrop') closeModal(); });
+
+  const STATUS_META = {
+    PENDING_RESTAURANT: { label: 'بانتظار موافقة المطعم', pct: 20, cls: 'warn' },
+    PREPARING: { label: 'قيد التحضير', pct: 45, cls: 'warn' },
+    ASSIGNED_DRIVER: { label: 'تم إسناد السائق', pct: 68, cls: 'ok' },
+    ON_THE_WAY: { label: 'الطلب في الطريق', pct: 88, cls: 'ok' },
+    DELIVERED: { label: 'تم التوصيل', pct: 100, cls: 'ok' },
+    REJECTED: { label: 'مرفوض من المطعم', pct: 100, cls: 'bad' },
+    CANCELLED: { label: 'ملغى', pct: 100, cls: 'bad' }
+  };
+
+  let cart = { restaurantId: null, items: [], rewardId: null };
+  let activeCustomerRestaurantId = null;
+  let pendingOtp = null;
+  let customerPhoneSession = localStorage.getItem('kaswah_cust_phone') || '';
+
+  document.getElementById('splashQrWrap').innerHTML = makeQrSvg('KASWAH-DELIVERY', 74) +
+    '<div style="text-align:right"><div style="font-weight:900;font-size:13px">امسح أو ادخل فوراً</div><div style="font-size:11px;color:#6b584d">سحابي + واتساب</div></div>';
+
+  function dismissSplash(stopAudio = false) {
+    if (stopAudio) { soundEnabled = false; stopAlarm(); updateSoundBtn(); }
+    document.getElementById('splash').classList.add('hide');
+  }
+  setTimeout(() => dismissSplash(false), 1800);
+  document.getElementById('btnSkipSplash').addEventListener('click', () => dismissSplash(true));
+  document.getElementById('btnMuteSplash').addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    if (!soundEnabled) stopAlarm();
+    updateSoundBtn();
+    document.getElementById('btnMuteSplash').textContent = soundEnabled ? '🔊 الصوت: مفعّل' : '🔇 الصوت: مكتوم';
+  });
+
+  function updateSoundBtn() {
+    const b = document.getElementById('btnSoundToggle');
+    b.textContent = soundEnabled ? '🔊' : '🔇';
+    b.classList.toggle('ok', soundEnabled);
+  }
+  document.getElementById('btnSoundToggle').addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    if (!soundEnabled) stopAlarm();
+    updateSoundBtn();
+    toast(soundEnabled ? 'تم تفعيل الصوت' : 'تم كتم الصوت');
+  });
+
+  let secretTaps = 0, secretTimer = null;
+  document.getElementById('brandSecret').addEventListener('click', () => {
+    secretTaps++;
+    clearTimeout(secretTimer);
+    secretTimer = setTimeout(() => { secretTaps = 0; }, 1400);
+    if (secretTaps >= 5) { secretTaps = 0; promptAdminLogin(); }
+  });
+
+  function promptAdminLogin() {
+    openModal(`
+      <h3 style="margin:0 0 8px">🛡️ دخول الإدارة</h3>
+      <p class="muted" style="margin:0 0 10px">أدخل كلمة سر الإدارة للوصول إلى لوحة التحكم.</p>
+      <input id="adminPinInput" type="password" placeholder="كلمة السر" style="margin-bottom:10px">
+      <div class="row">
+        <button class="btn btn-primary" id="btnConfirmAdminPin">دخول</button>
+        <button class="btn btn-soft" onclick="closeModal()">إلغاء</button>
+      </div>
+    `);
+    document.getElementById('btnConfirmAdminPin').addEventListener('click', () => {
+      const pin = document.getElementById('adminPinInput').value;
+      if (hashPin(pin) === state.settings.adminPinHash) {
+        setSession({ role: 'admin' });
+        closeModal();
+        playTone([523.25, 659.25, 783.99], 0.25);
+        renderAll();
+      } else toast('كلمة السر غير صحيحة');
+    });
+  }
+
+  function promptPartnerLogin(role) {
+    const isRest = role === 'restaurant';
+    const list = isRest ? state.restaurants : state.drivers;
+    if (!list.length) {
+      toast(isRest ? 'لا يوجد مطاعم مسجلة بعد — أضف مطعماً من لوحة الإدارة' : 'لا يوجد سائقون مسجلون بعد — أضف سائقاً من لوحة الإدارة');
+      return;
+    }
+    openModal(`
+      <h3 style="margin:0 0 8px">${isRest ? '🍽️ دخول المطعم' : '🛵 دخول السائق'}</h3>
+      <label class="muted">اختر الحساب</label>
+      <select id="partnerSelect" style="margin-bottom:10px">
+        ${list.map(p => `<option value="${esc(p.id)}">${esc(p.name)} (${esc(p.phone)})</option>`).join('')}
+      </select>
+      <label class="muted">رمز الدخول PIN</label>
+      <input id="partnerPinInput" type="password" placeholder="PIN" style="margin-bottom:10px">
+      <div class="row">
+        <button class="btn btn-primary" id="btnConfirmPartnerPin">دخول</button>
+        <button class="btn btn-soft" onclick="closeModal()">إلغاء</button>
+      </div>
+    `);
+    document.getElementById('btnConfirmPartnerPin').addEventListener('click', () => {
+      const id = document.getElementById('partnerSelect').value;
+      const pin = document.getElementById('partnerPinInput').value;
+      const acc = list.find(x => x.id === id);
+      if (!acc || acc.pinHash !== hashPin(pin)) return toast('رمز PIN غير صحيح');
+      setSession({ role, id: acc.id });
+      closeModal();
+      playTone([523.25, 659.25, 783.99], 0.25);
+      renderAll();
+    });
+  }
+
+  document.getElementById('pickCustomer').addEventListener('click', () => {
+    setSession({ role: 'customer' });
+    playTone([523.25, 659.25, 783.99], 0.22);
+    renderAll();
+  });
+  document.getElementById('pickRestaurant').addEventListener('click', () => promptPartnerLogin('restaurant'));
+  document.getElementById('pickDriver').addEventListener('click', () => promptPartnerLogin('driver'));
+  document.getElementById('btnSwitchRole').addEventListener('click', () => { stopAlarm(); setSession(null); renderAll(); });
+
+  document.getElementById('btnQuickOrderStatus').addEventListener('click', () => {
+    const mine = state.orders.filter(o => !customerPhoneSession || normPhone(o.customerPhone) === normPhone(customerPhoneSession));
+    const last = mine[0] || state.orders[0];
+    if (!last) return toast('لا توجد طلبات مسجلة بعد');
+    const st = STATUS_META[last.status] || STATUS_META.PENDING_RESTAURANT;
+    openModal(`
+      <h3 style="margin:0 0 6px">📍 حالة الطلب #${esc(last.code)}</h3>
+      <div class="muted" style="margin-bottom:8px">${esc(last.restaurantName)} — ${fmtSYP(last.total)}</div>
+      <span class="badge ${st.cls}">${st.label}</span>
+      <div class="progress-bar"><div class="progress-fill" style="width:${st.pct}%"></div></div>
+      <div class="muted" style="margin-top:8px">${last.driverName ? 'السائق: ' + esc(last.driverName) : 'بانتظار إسناد سائق'}</div>
+      <div class="row" style="margin-top:12px">
+        <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${buildWhatsAppOrderUrl(last)}">واتساب الطلب</a>
+        <button class="btn btn-soft btn-sm" onclick="closeModal()">إغلاق</button>
+      </div>
+    `);
+  });
+
+  function renderCustomer() {
+    const panel = document.getElementById('customerMenuPanel');
+    const listWrap = document.getElementById('customerRestaurants');
+    if (activeCustomerRestaurantId) {
+      const r = state.restaurants.find(x => x.id === activeCustomerRestaurantId);
+      if (!r) { activeCustomerRestaurantId = null; return renderCustomer(); }
+      listWrap.classList.add('hidden');
+      panel.classList.remove('hidden');
+      document.getElementById('activeRestTitle').textContent = r.name;
+      document.getElementById('activeRestMeta').innerHTML = `<span class="dot ${r.isOpen ? 'open' : 'closed'}"></span> ${r.isOpen ? 'مفتوح الآن' : 'مغلق حالياً'}`;
+      const items = r.menu || [];
+      document.getElementById('activeRestItems').innerHTML = items.length ? items.map(it => `
+        <div class="card" style="background:var(--surface-2);margin-bottom:8px">
+          <div class="card-head" style="margin-bottom:4px">
+            <strong>${esc(it.name)}</strong>
+            <span class="badge ok">${fmtSYP(it.price)}</span>
+          </div>
+          ${(it.extras && it.extras.length) ? `<div class="muted" style="margin-bottom:8px">إضافات: ${it.extras.map(esc).join('، ')}</div>` : ''}
+          <button class="btn btn-primary btn-sm" ${!r.isOpen ? 'disabled style="opacity:.5"' : ''} onclick="addToCart('${esc(r.id)}','${esc(it.id)}')">+ أضف للسلة</button>
+        </div>
+      `).join('') : '<div class="empty">لا توجد أصناف مضافة لهذا المطعم بعد</div>';
+    } else {
+      panel.classList.add('hidden');
+      listWrap.classList.remove('hidden');
+      if (!state.restaurants.length) {
+        listWrap.innerHTML = '<div class="empty">لا توجد مطاعم مضافة بعد. يمكن للإدارة إضافة المطاعم من لوحة التحكم.</div>';
+      } else {
+        listWrap.innerHTML = state.restaurants.map(r => `
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3 class="card-title">${esc(r.name)}</h3>
+                <div class="muted"><span class="dot ${r.isOpen ? 'open' : 'closed'}"></span> ${r.isOpen ? 'مفتوح ويستقبل الطلبات' : 'مغلق حالياً'} — ${(r.menu||[]).length} أصناف</div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="openRestaurantMenu('${esc(r.id)}')">عرض المنيو</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    const mine = state.orders.filter(o => !customerPhoneSession || normPhone(o.customerPhone) === normPhone(customerPhoneSession));
+    const ordersEl = document.getElementById('customerOrdersList');
+    ordersEl.innerHTML = mine.length ? mine.map(o => {
+      const st = STATUS_META[o.status] || STATUS_META.PENDING_RESTAURANT;
+      const stepIdx = ['PENDING_RESTAURANT','PREPARING','ASSIGNED_DRIVER','ON_THE_WAY','DELIVERED'].indexOf(o.status);
+      return `
+        <div class="card">
+          <div class="card-head">
+            <div><strong>#${esc(o.code)}</strong> — ${esc(o.restaurantName)}</div>
+            <span class="badge ${st.cls}">${st.label}</span>
+          </div>
+          <div class="muted">${o.items.map(i => `${esc(i.name)} ×${i.qty}`).join('، ')} — <strong>${fmtSYP(o.total)}</strong></div>
+          <div class="steps">
+            ${['الطلب','التحضير','السائق','بالطريق','تم'].map((lbl, i) =>
+              `<div class="step ${i < stepIdx ? 'done' : (i === stepIdx ? 'active' : '')}">${lbl}</div>`
+            ).join('')}
+          </div>
+          ${o.driverName ? `<div class="muted" style="margin-top:8px">🛵 السائق: ${esc(o.driverName)} ${o.driverPhone ? `— <a href="tel:${esc(o.driverPhone)}" style="color:var(--primary);font-weight:800">اتصال</a>` : ''}</div>` : ''}
+          <div class="row" style="margin-top:8px">
+            <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${buildWhatsAppOrderUrl(o)}">واتساب الطلب</a>
+            ${o.status === 'PENDING_RESTAURANT' ? `<button class="btn btn-bad btn-sm" onclick="cancelOrder('${esc(o.id)}')">إلغاء الطلب</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('') : '<div class="empty">لا توجد طلبات بعد</div>';
+
+    const cust = state.customers[normPhone(customerPhoneSession)] || { points: 0, verified: false };
+    document.getElementById('loyaltyPhoneInput').value = customerPhoneSession;
+    document.getElementById('loyaltyPointsVal').textContent = cust.points || 0;
+    document.getElementById('loyaltyStatusBadge').textContent = cust.verified ? 'موثّق' : 'زائر';
+    const nextGoal = 100;
+    document.getElementById('loyaltyNextGoal').textContent = `الهدف القادم: ${nextGoal} نقطة`;
+    document.getElementById('loyaltyProgress').style.width = Math.min(100, ((cust.points || 0) / nextGoal) * 100) + '%';
+
+    document.getElementById('rewardsCatalog').innerHTML = state.rewards.filter(r => r.active).map(rw => `
+      <div class="card-head" style="padding:8px 0;border-bottom:1px solid var(--line)">
+        <div><strong>${esc(rw.title)}</strong> <span class="muted">(${rw.cost} نقطة)</span></div>
+        <button class="btn btn-soft btn-sm" onclick="redeemReward('${esc(rw.id)}')">استبدال</button>
+      </div>
+    `).join('');
+
+    const adminTarget = normPhone(state.settings.adminPhone || WHATSAPP_PHONE);
+    document.getElementById('btnComplaintWa').href = adminTarget ? `https://wa.me/${adminTarget}` : '#';
+    document.getElementById('btnComplaintSms').href = adminTarget ? `sms:${adminTarget}` : '#';
+    renderCartBar();
+  }
+
+  window.openRestaurantMenu = (id) => { activeCustomerRestaurantId = id; renderCustomer(); };
+  document.getElementById('btnBackToRests').addEventListener('click', () => { activeCustomerRestaurantId = null; renderCustomer(); });
+
+  window.addToCart = (restId, itemId) => {
+    const r = state.restaurants.find(x => x.id === restId);
+    const it = r?.menu?.find(m => m.id === itemId);
+    if (!r || !it || !r.isOpen) return toast('المطعم مغلق حالياً');
+    if (cart.restaurantId && cart.restaurantId !== restId) {
+      cart = { restaurantId: restId, items: [], rewardId: null };
+    }
+    cart.restaurantId = restId;
+    const found = cart.items.find(x => x.itemId === itemId);
+    if (found) found.qty++;
+    else cart.items.push({ itemId: it.id, name: it.name, price: Number(it.price) || 0, qty: 1, extras: [] });
+    renderCartBar();
+    toast(`تمت إضافة ${it.name}`);
+  };
+
+  function calcCartTotals() {
+    const subtotal = cart.items.reduce((s, i) => s + i.price * i.qty, 0);
+    const baseFee = subtotal > 0 ? (Number(state.settings.deliveryFee) || 0) : 0;
+    let deliveryFee = baseFee, discount = 0;
+    const rw = state.rewards.find(x => x.id === cart.rewardId);
+    if (rw && subtotal > 0) {
+      if (rw.type === 'free_delivery') deliveryFee = 0;
+      if (rw.type === 'discount') discount = Math.min(subtotal, Number(rw.value) || 0);
+    }
+    return { subtotal, deliveryFee, discount, total: Math.max(0, subtotal + deliveryFee - discount), rw };
+  }
+
+  function renderCartBar() {
+    const bar = document.getElementById('cartBar');
+    const isCust = session?.role === 'customer' && !document.getElementById('viewCustomer').classList.contains('hidden');
+    const count = cart.items.reduce((s, i) => s + i.qty, 0);
+    if (!isCust || !count) { bar.classList.add('hidden'); return; }
+    const t = calcCartTotals();
+    bar.classList.remove('hidden');
+    document.getElementById('cartSummaryText').textContent = `${count} أصناف — ${fmtSYP(t.total)}`;
+    document.getElementById('cartDiscountText').textContent = t.rw ? `مكافأة مفعّلة: ${t.rw.title}` : `شامل التوصيل ${fmtSYP(t.deliveryFee)}`;
+  }
+
+  document.getElementById('btnOpenCheckout').addEventListener('click', () => {
+    const t = calcCartTotals();
+    openModal(`
+      <h3 style="margin:0 0 10px">🧾 إتمام الطلب</h3>
+      ${cart.items.map((it, idx) => `
+        <div class="card-head" style="padding:6px 0;border-bottom:1px solid var(--line)">
+          <div><strong>${esc(it.name)}</strong> <div class="muted">${fmtSYP(it.price)}</div></div>
+          <div class="row">
+            <button class="btn btn-soft btn-sm" onclick="chgQty(${idx},-1)">-</button>
+            <strong>${it.qty}</strong>
+            <button class="btn btn-soft btn-sm" onclick="chgQty(${idx},1)">+</button>
+          </div>
+        </div>
+      `).join('')}
+      <div style="margin-top:10px">
+        <label class="muted">الاسم</label><input id="coName" placeholder="اسمك" style="margin-bottom:8px">
+        <label class="muted">رقم الموبايل</label><input id="coPhone" value="${esc(customerPhoneSession)}" placeholder="09xxxxxxxx" style="margin-bottom:8px">
+        <label class="muted">العنوان في الكسوة</label><input id="coAddr" placeholder="الحي / الشارع / أقرب دلالة" style="margin-bottom:8px">
+        <label class="muted">ملاحظات</label><input id="coNotes" placeholder="اختياري">
+      </div>
+      <div class="card" style="background:var(--surface-2);margin-top:10px">
+        <div>المجموع: <strong>${fmtSYP(t.subtotal)}</strong></div>
+        <div>التوصيل: <strong>${fmtSYP(t.deliveryFee)}</strong></div>
+        ${t.discount ? `<div>الخصم: <strong>-${fmtSYP(t.discount)}</strong></div>` : ''}
+        <div style="font-size:16px;color:var(--primary)">الإجمالي: <strong>${fmtSYP(t.total)}</strong></div>
+      </div>
+      <div class="row">
+        <button class="btn btn-primary" style="flex:1" id="btnSubmitOrder">تأكيد وإرسال الطلب</button>
+        <button class="btn btn-soft" onclick="closeModal()">إغلاق</button>
+      </div>
+    `);
+    document.getElementById('btnSubmitOrder').addEventListener('click', submitOrder);
+  });
+
+  window.chgQty = (idx, d) => {
+    cart.items[idx].qty += d;
+    if (cart.items[idx].qty <= 0) cart.items.splice(idx, 1);
+    if (!cart.items.length) { cart.restaurantId = null; closeModal(); renderCartBar(); return; }
+    document.getElementById('btnOpenCheckout').click();
+  };
+
+  async function submitOrder() {
+    const name = document.getElementById('coName').value.trim();
+    const phone = normPhone(document.getElementById('coPhone').value.trim());
+    const addr = document.getElementById('coAddr').value.trim();
+    const notes = document.getElementById('coNotes').value.trim();
+    if (!name || !phone || !addr) return toast('يرجى إدخال الاسم ورقم الموبايل والعنوان');
+    const r = state.restaurants.find(x => x.id === cart.restaurantId);
+    if (!r || !r.isOpen) return toast('المطعم مغلق حالياً');
+    const t = calcCartTotals();
+
+    if (t.rw) {
+      const cust = state.customers[phone] || { points: 0, verified: false };
+      if ((cust.points || 0) < t.rw.cost) return toast('نقاطك غير كافية للمكافأة المختارة');
+      cust.points -= t.rw.cost;
+      state.customers[phone] = cust;
+    }
+
+    const order = {
+      id: 'ord_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      code: 'KD-' + String(Math.floor(1000 + Math.random() * 9000)),
+      restaurantId: r.id, restaurantName: r.name,
+      customerName: name, customerPhone: phone, address: addr, notes,
+      items: cart.items.map(i => ({ ...i })),
+      subtotal: t.subtotal, deliveryFee: t.deliveryFee, discount: t.discount, total: t.total,
+      status: 'PENDING_RESTAURANT', driverId: '', driverName: '',
+      createdAt: nowIso(), updatedAt: nowIso()
+    };
+    customerPhoneSession = phone;
+    localStorage.setItem('kaswah_cust_phone', phone);
+    state.orders.unshift(order);
+    cart = { restaurantId: null, items: [], rewardId: null };
+    saveState();
+
+    const cloudRes = await syncOrderToSupabase(order);
+    if (cloudRes.ok && cloudRes.remoteId) {
+      order.cloudId = String(cloudRes.remoteId);
+      saveState();
+    } else if (cloudRes.fallbackUrl) {
+      toast('تعذر المزامنة السحابية — فتح واتساب كخيار احتياطي');
+      window.open(cloudRes.fallbackUrl, '_blank', 'noopener');
+    }
+
+    closeModal();
+    playTone([587.33, 783.99, 1046.5], 0.25);
+    toast(`تم إرسال الطلب #${order.code}`);
+    document.querySelector('[data-ctab="orders"]').click();
+    renderAll();
+  }
+
+  window.cancelOrder = async (id) => {
+    const o = state.orders.find(x => x.id === id);
+    if (!o || o.status !== 'PENDING_RESTAURANT') return;
+    o.status = 'CANCELLED'; o.updatedAt = nowIso();
+    saveState();
+    if (sb && o.cloudId) await sb.from('orders').update({ status: 'CANCELLED' }).eq('id', o.cloudId);
+    renderAll();
+    toast('تم إلغاء الطلب');
+  };
+
+  document.getElementById('btnSendOtp').addEventListener('click', () => {
+    const p = normPhone(document.getElementById('loyaltyPhoneInput').value);
+    if (p.length < 9) return toast('أدخل رقم موبايل صحيح');
+    const code = String(Math.floor(1000 + Math.random() * 9000));
+    pendingOtp = { phone: p, code, expires: Date.now() + 180000 };
+    document.getElementById('otpBox').classList.remove('hidden');
+    document.getElementById('otpHint').textContent = `كود التحقق التجريبي: ${code}`;
+    toast('تم توليد كود التحقق');
+  });
+
+  document.getElementById('btnVerifyOtp').addEventListener('click', () => {
+    const code = document.getElementById('otpCodeInput').value.trim();
+    if (!pendingOtp || Date.now() > pendingOtp.expires) return toast('انتهت صلاحية الكود');
+    if (code !== pendingOtp.code) return toast('الكود غير صحيح');
+    customerPhoneSession = pendingOtp.phone;
+    localStorage.setItem('kaswah_cust_phone', customerPhoneSession);
+    const cust = state.customers[customerPhoneSession] || { points: 0, verified: false };
+    cust.verified = true;
+    state.customers[customerPhoneSession] = cust;
+    pendingOtp = null;
+    saveState();
+    renderCustomer();
+    toast('تم توثيق حساب النقاط');
+  });
+
+  window.redeemReward = (rewId) => {
+    const p = normPhone(customerPhoneSession || document.getElementById('loyaltyPhoneInput').value);
+    if (!p) return toast('أدخل رقم الموبايل أولاً');
+    const cust = state.customers[p] || { points: 0, verified: false };
+    const rw = state.rewards.find(x => x.id === rewId);
+    if (!rw || (cust.points || 0) < rw.cost) return toast('نقاطك غير كافية');
+    cart.rewardId = rw.id;
+    toast(`تم تفعيل مكافأة: ${rw.title} عند الطلب القادم`);
+    renderCartBar();
+  };
+
+  document.getElementById('btnSendComplaint').addEventListener('click', () => {
+    const text = document.getElementById('complaintText').value.trim();
+    const orderCode = document.getElementById('complaintOrderCode').value.trim();
+    if (!text) return toast('اكتب نص الشكوى أو الملاحظة');
+    state.complaints.unshift({
+      id: 'cmp_' + Date.now(), phone: customerPhoneSession || 'زائر',
+      orderCode, text, status: 'NEW', createdAt: nowIso()
+    });
+    saveState();
+    document.getElementById('complaintText').value = '';
+    toast('تم إرسال الشكوى للإدارة');
+  });
+
+  function autoAssignDriver(order) {
+    const avail = state.drivers.filter(d => d.available);
+    if (!avail.length) return;
+    avail.sort((a, b) => {
+      const loadA = state.orders.filter(o => o.driverId === a.id && ['ASSIGNED_DRIVER','ON_THE_WAY'].includes(o.status)).length;
+      const loadB = state.orders.filter(o => o.driverId === b.id && ['ASSIGNED_DRIVER','ON_THE_WAY'].includes(o.status)).length;
+      return loadA - loadB;
+    });
+    const chosen = avail[0];
+    order.driverId = chosen.id;
+    order.driverName = chosen.name;
+    order.driverPhone = chosen.phone;
+    order.status = 'ASSIGNED_DRIVER';
+  }
+
+  function awardPointsIfDelivered(order) {
+    if (order.pointsAwarded) return;
+    const p = normPhone(order.customerPhone);
+    if (!p) return;
+    const basePts = Number(state.settings.pointsPerOrder) || 0;
+    const pctPts = Math.floor(((Number(order.total) || 0) * (Number(state.settings.pointsPercent) || 0)) / 100);
+    const totalPts = basePts + pctPts;
+    const cust = state.customers[p] || { points: 0, verified: false };
+    cust.points = (cust.points || 0) + totalPts;
+    state.customers[p] = cust;
+    order.pointsAwarded = totalPts;
+  }
+
+  function renderRestaurant() {
+    const r = state.restaurants.find(x => x.id === session?.id);
+    if (!r) return;
+    document.getElementById('restPanelName').textContent = r.name;
+    document.getElementById('restPanelPhone').textContent = `موبايل: ${r.phone}`;
+    const btn = document.getElementById('btnToggleRestOpen');
+    btn.textContent = r.isOpen ? '🟢 مفتوح (اضغط للإغلاق)' : '🔴 مغلق (اضغط للفتح)';
+    btn.className = 'btn ' + (r.isOpen ? 'btn-ok' : 'btn-bad');
+    document.getElementById('restQrWrap').innerHTML = makeQrSvg('REST-' + r.phone, 64);
+
+    const orders = state.orders.filter(o => o.restaurantId === r.id || (!o.restaurantId && state.restaurants[0]?.id === r.id));
+    document.getElementById('restOrdersList').innerHTML = orders.length ? orders.map(o => {
+      const st = STATUS_META[o.status] || STATUS_META.PENDING_RESTAURANT;
+      return `
+        <div class="card">
+          <div class="card-head">
+            <div><strong>#${esc(o.code)}</strong> — ${esc(o.customerName)} (${esc(o.customerPhone)})</div>
+            <span class="badge ${st.cls}">${st.label}</span>
+          </div>
+          <div class="muted">${esc(o.address)} ${o.notes ? '— ' + esc(o.notes) : ''}</div>
+          <div style="margin:6px 0">${o.items.map(i => `${esc(i.name)} ×${i.qty}`).join('، ')} — <strong>${fmtSYP(o.total)}</strong></div>
+          <div class="row">
+            ${o.status === 'PENDING_RESTAURANT' ? `
+              <button class="btn btn-ok btn-sm" onclick="restAction('${esc(o.id)}','accept')">✅ قبول وإسناد سائق</button>
+              <button class="btn btn-bad btn-sm" onclick="restAction('${esc(o.id)}','reject')">✖ رفض</button>
+            ` : ''}
+            ${o.status === 'PREPARING' ? `<button class="btn btn-primary btn-sm" onclick="restAction('${esc(o.id)}','assign')">🛵 إسناد سائق</button>` : ''}
+            <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${buildWhatsAppOrderUrl(o)}">واتساب</a>
+          </div>
+        </div>
+      `;
+    }).join('') : '<div class="empty">لا توجد طلبات واردة حالياً</div>';
+
+    const menu = r.menu || [];
+    document.getElementById('restMenuList').innerHTML = menu.length ? menu.map(it => `
+      <div class="card-head" style="padding:8px 0;border-bottom:1px solid var(--line)">
+        <div><strong>${esc(it.name)}</strong> — <span class="muted">${fmtSYP(it.price)}</span></div>
+        <button class="btn btn-bad btn-sm" onclick="deleteMenuItem('${esc(it.id)}')">حذف</button>
+      </div>
+    `).join('') : '<div class="empty">المنيو فارغ</div>';
+  }
+
+  document.getElementById('btnToggleRestOpen').addEventListener('click', () => {
+    const r = state.restaurants.find(x => x.id === session?.id);
+    if (!r) return;
+    r.isOpen = !r.isOpen;
+    saveState(); renderRestaurant();
+    toast(r.isOpen ? 'تم فتح المطعم' : 'تم إغلاق المطعم');
+  });
+
+  document.getElementById('btnSaveMenuItem').addEventListener('click', () => {
+    const r = state.restaurants.find(x => x.id === session?.id);
+    if (!r) return;
+    const name = document.getElementById('itemNameInput').value.trim();
+    const price = Number(document.getElementById('itemPriceInput').value) || 0;
+    const extras = document.getElementById('itemExtrasInput').value.split(',').map(s => s.trim()).filter(Boolean);
+    if (!name) return toast('أدخل اسم الصنف');
+    r.menu = r.menu || [];
+    r.menu.push({ id: 'm_' + Date.now(), name, price, extras });
+    saveState();
+    document.getElementById('itemNameInput').value = '';
+    document.getElementById('itemPriceInput').value = '';
+    document.getElementById('itemExtrasInput').value = '';
+    renderRestaurant();
+    toast('تم حفظ الصنف');
+  });
+
+  window.deleteMenuItem = (itemId) => {
+    const r = state.restaurants.find(x => x.id === session?.id);
+    if (!r) return;
+    r.menu = (r.menu || []).filter(m => m.id !== itemId);
+    saveState(); renderRestaurant();
+  };
+
+  window.restAction = async (orderId, act) => {
+    const o = state.orders.find(x => x.id === orderId);
+    if (!o) return;
+    stopAlarm();
+    if (act === 'reject') { o.status = 'REJECTED'; }
+    if (act === 'accept') { o.status = 'PREPARING'; autoAssignDriver(o); }
+    if (act === 'assign') { autoAssignDriver(o); }
+    o.updatedAt = nowIso();
+    saveState();
+    if (sb && o.cloudId) await sb.from('orders').update({ status: o.status }).eq('id', o.cloudId);
+    renderAll();
+  };
+
+  function renderDriver() {
+    const d = state.drivers.find(x => x.id === session?.id);
+    if (!d) return;
+    document.getElementById('driverPanelName').textContent = d.name;
+    document.getElementById('driverPanelPhone').textContent = `موبايل: ${d.phone}`;
+    const btn = document.getElementById('btnToggleDriverAvail');
+    btn.textContent = d.available ? '🟢 متاح للتوصيل' : '⏸️ غير متاح';
+    btn.className = 'btn ' + (d.available ? 'btn-ok' : 'btn-soft');
+    document.getElementById('driverQrWrap').innerHTML = makeQrSvg('DRV-' + d.phone, 64);
+
+    const mine = state.orders.filter(o => o.driverId === d.id);
+    document.getElementById('driverOrdersList').innerHTML = mine.length ? mine.map(o => {
+      const st = STATUS_META[o.status] || STATUS_META.ASSIGNED_DRIVER;
+      return `
+        <div class="card">
+          <div class="card-head">
+            <div><strong>#${esc(o.code)}</strong> — ${esc(o.restaurantName)}</div>
+            <span class="badge ${st.cls}">${st.label}</span>
+          </div>
+          <div>الزبون: <strong>${esc(o.customerName)}</strong> — <a href="tel:${esc(o.customerPhone)}" style="color:var(--primary);font-weight:800">📞 ${esc(o.customerPhone)}</a></div>
+          <div class="muted">${esc(o.address)}</div>
+          <div style="margin:6px 0">${o.items.map(i => `${esc(i.name)} ×${i.qty}`).join('، ')} — <strong>${fmtSYP(o.total)}</strong></div>
+          <div class="row">
+            ${o.status === 'ASSIGNED_DRIVER' ? `<button class="btn btn-warn btn-sm" onclick="driverAction('${esc(o.id)}','ON_THE_WAY')">🛵 بدء التوصيل</button>` : ''}
+            ${o.status === 'ON_THE_WAY' ? `<button class="btn btn-ok btn-sm" onclick="driverAction('${esc(o.id)}','DELIVERED')">✅ تم التسليم</button>` : ''}
+            <a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="${buildWhatsAppOrderUrl(o)}">واتساب</a>
+          </div>
+        </div>
+      `;
+    }).join('') : '<div class="empty">لا توجد طلبات مسندة إليك حالياً</div>';
+  }
+
+  document.getElementById('btnToggleDriverAvail').addEventListener('click', () => {
+    const d = state.drivers.find(x => x.id === session?.id);
+    if (!d) return;
+    d.available = !d.available;
+    saveState(); renderDriver();
+  });
+
+  window.driverAction = async (orderId, nextStatus) => {
+    const o = state.orders.find(x => x.id === orderId);
+    if (!o) return;
+    stopAlarm();
+    o.status = nextStatus; o.updatedAt = nowIso();
+    if (nextStatus === 'DELIVERED') awardPointsIfDelivered(o);
+    saveState();
+    if (sb && o.cloudId) await sb.from('orders').update({ status: o.status }).eq('id', o.cloudId);
+    renderAll();
+    toast('تم تحديث حالة التوصيل');
+  };
+
+  function changePinFlow(role, id) {
+    openModal(`
+      <h3 style="margin:0 0 8px">🔑 تغيير رمز PIN</h3>
+      <input id="pinNew1" type="password" placeholder="الرمز الجديد" style="margin-bottom:8px">
+      <input id="pinNew2" type="password" placeholder="تأكيد الرمز" style="margin-bottom:10px">
+      <div class="row">
+        <button class="btn btn-primary" id="btnSaveNewPin">حفظ</button>
+        <button class="btn btn-soft" onclick="closeModal()">إلغاء</button>
+      </div>
+    `);
+    document.getElementById('btnSaveNewPin').addEventListener('click', () => {
+      const a = document.getElementById('pinNew1').value;
+      const b = document.getElementById('pinNew2').value;
+      if (!a || a !== b) return toast('الرمزان غير متطابقين');
+      const list = role === 'restaurant' ? state.restaurants : state.drivers;
+      const acc = list.find(x => x.id === id);
+      if (acc) { acc.pinHash = hashPin(a); saveState(); closeModal(); toast('تم تحديث PIN'); }
+    });
+  }
+  document.getElementById('btnChangeRestPin').addEventListener('click', () => changePinFlow('restaurant', session.id));
+  document.getElementById('btnChangeDriverPin').addEventListener('click', () => changePinFlow('driver', session.id));
+  document.getElementById('btnStopAlarmRest').addEventListener('click', stopAlarm);
+  document.getElementById('btnStopAlarmDriver').addEventListener('click', stopAlarm);
+
+  function renderAdmin() {
+    const totalOrders = state.orders.length + (state.archivedOrdersCount || 0);
+    const delivered = state.orders.filter(o => o.status === 'DELIVERED');
+    const revenue = delivered.reduce((s, o) => s + (Number(o.total) || 0), 0);
+    const openComplaints = state.complaints.filter(c => c.status !== 'RESOLVED').length;
+
+    document.getElementById('adminStatsGrid').innerHTML = `
+      <div class="stat"><div class="num">${totalOrders}</div><div class="lbl">إجمالي الطلبات</div></div>
+      <div class="stat"><div class="num">${delivered.length}</div><div class="lbl">طلبات مكتملة</div></div>
+      <div class="stat"><div class="num">${fmtSYP(revenue)}</div><div class="lbl">قيمة المبيعات</div></div>
+      <div class="stat"><div class="num">${openComplaints}</div><div class="lbl">شكاوى مفتوحة</div></div>
+    `;
+
+    document.getElementById('adminPerfList').innerHTML = `
+      <div class="muted">المطاعم: ${state.restaurants.length} | السائقون: ${state.drivers.length} | العملاء المسجلون: ${Object.keys(state.customers).length}</div>
+    `;
+
+    document.getElementById('adminComplaintsList').innerHTML = state.complaints.length ? state.complaints.map(c => `
+      <div class="card" style="background:var(--surface-2);margin-bottom:8px">
+        <div class="card-head"><strong>${esc(c.phone)}</strong><span class="badge ${c.status==='RESOLVED'?'ok':'warn'}">${c.status}</span></div>
+        <div>${esc(c.text)}</div>
+        ${c.status !== 'RESOLVED' ? `<button class="btn btn-ok btn-sm" style="margin-top:6px" onclick="resolveComplaint('${esc(c.id)}')">تمت المعالجة</button>` : ''}
+      </div>
+    `).join('') : '<div class="empty">لا توجد شكاوى</div>';
+
+    document.getElementById('adminOrdersList').innerHTML = state.orders.length ? state.orders.slice(0, 25).map(o => `
+      <div class="card-head" style="padding:8px 0;border-bottom:1px solid var(--line)">
+        <div><strong>#${esc(o.code)}</strong> — ${esc(o.restaurantName)} ← ${esc(o.customerName)}</div>
+        <span class="badge">${(STATUS_META[o.status]||{}).label || o.status}</span>
+      </div>
+    `).join('') : '<div class="empty">لا توجد طلبات</div>';
+
+    document.getElementById('adminRestList').innerHTML = state.restaurants.length ? state.restaurants.map(r => `
+      <div class="card-head" style="padding:8px 0;border-bottom:1px solid var(--line)">
+        <div><strong>${esc(r.name)}</strong> <span class="muted">(${esc(r.phone)})</span></div>
+        <button class="btn btn-bad btn-sm" onclick="removePartner('restaurant','${esc(r.id)}')">حذف</button>
+      </div>
+    `).join('') : '<div class="empty">لا يوجد مطاعم</div>';
+
+    document.getElementById('adminDriverList').innerHTML = state.drivers.length ? state.drivers.map(d => `
+      <div class="card-head" style="padding:8px 0;border-bottom:1px solid var(--line)">
+        <div><strong>${esc(d.name)}</strong> <span class="muted">(${esc(d.phone)})</span></div>
+        <button class="btn btn-bad btn-sm" onclick="removePartner('driver','${esc(d.id)}')">حذف</button>
+      </div>
+    `).join('') : '<div class="empty">لا يوجد سائقون</div>';
+
+    document.getElementById('cfgDeliveryFee').value = state.settings.deliveryFee;
+    document.getElementById('cfgPointsPerOrder').value = state.settings.pointsPerOrder;
+    document.getElementById('cfgPointsPercent').value = state.settings.pointsPercent;
+    document.getElementById('cfgAdminPhone').value = state.settings.adminPhone;
+    document.getElementById('cfgAnnouncement').value = state.settings.announcement;
+    document.getElementById('cfgPromoMsg').value = state.settings.promoMsg;
+
+    document.getElementById('adminRewardsList').innerHTML = state.rewards.map(rw => `
+      <div class="card-head" style="padding:6px 0;border-bottom:1px solid var(--line)">
+        <div><strong>${esc(rw.title)}</strong> — ${rw.cost} نقطة</div>
+        <button class="btn btn-bad btn-sm" onclick="deleteReward('${esc(rw.id)}')">حذف</button>
+      </div>
+    `).join('');
+  }
+
+  window.resolveComplaint = (id) => {
+    const c = state.complaints.find(x => x.id === id);
+    if (c) { c.status = 'RESOLVED'; saveState(); renderAdmin(); }
+  };
+
+  document.getElementById('btnAddRest').addEventListener('click', () => {
+    const name = document.getElementById('newRestName').value.trim();
+    const phone = normPhone(document.getElementById('newRestPhone').value.trim());
+    const pin = document.getElementById('newRestPin').value.trim();
+    if (!name || !phone || !pin) return toast('أكمل حقول المطعم');
+    state.restaurants.push({ id: 'rest_' + Date.now(), name, phone, pinHash: hashPin(pin), isOpen: true, menu: [] });
+    saveState(); renderAdmin(); toast('تمت إضافة المطعم');
+  });
+
+  document.getElementById('btnAddDriver').addEventListener('click', () => {
+    const name = document.getElementById('newDriverName').value.trim();
+    const phone = normPhone(document.getElementById('newDriverPhone').value.trim());
+    const pin = document.getElementById('newDriverPin').value.trim();
+    if (!name || !phone || !pin) return toast('أكمل حقول السائق');
+    state.drivers.push({ id: 'drv_' + Date.now(), name, phone, pinHash: hashPin(pin), available: true });
+    saveState(); renderAdmin(); toast('تمت إضافة السائق');
+  });
+
+  window.removePartner = (role, id) => {
+    if (role === 'restaurant') state.restaurants = state.restaurants.filter(x => x.id !== id);
+    else state.drivers = state.drivers.filter(x => x.id !== id);
+    saveState(); renderAdmin();
+  };
+
+  document.getElementById('btnSaveSettings').addEventListener('click', () => {
+    state.settings.deliveryFee = Number(document.getElementById('cfgDeliveryFee').value) || 0;
+    state.settings.pointsPerOrder = Number(document.getElementById('cfgPointsPerOrder').value) || 0;
+    state.settings.pointsPercent = Number(document.getElementById('cfgPointsPercent').value) || 0;
+    state.settings.adminPhone = normPhone(document.getElementById('cfgAdminPhone').value);
+    state.settings.announcement = document.getElementById('cfgAnnouncement').value.trim();
+    state.settings.promoMsg = document.getElementById('cfgPromoMsg').value.trim();
+    saveState(); renderAll(); toast('تم حفظ الإعدادات');
+  });
+
+  document.getElementById('btnAddReward').addEventListener('click', () => {
+    const title = document.getElementById('rewTitle').value.trim();
+    const cost = Number(document.getElementById('rewCost').value) || 0;
+    const type = document.getElementById('rewType').value;
+    const value = Number(document.getElementById('rewValue').value) || 0;
+    if (!title || cost <= 0) return toast('أدخل عنوان الهدية والنقاط');
+    state.rewards.push({ id: 'rw_' + Date.now(), title, cost, type, value, active: true });
+    saveState(); renderAdmin(); toast('تمت إضافة الهدية');
+  });
+
+  window.deleteReward = (id) => {
+    state.rewards = state.rewards.filter(x => x.id !== id);
+    saveState(); renderAdmin();
+  };
+
+  document.getElementById('btnAdjustPoints').addEventListener('click', () => {
+    const p = normPhone(document.getElementById('adjPhone').value);
+    const d = Number(document.getElementById('adjDelta').value) || 0;
+    if (!p) return toast('أدخل رقم الزبون');
+    const cust = state.customers[p] || { points: 0, verified: false };
+    cust.points = Math.max(0, (cust.points || 0) + d);
+    state.customers[p] = cust;
+    saveState(); toast('تم تحديث النقاط');
+  });
+
+  document.getElementById('btnChangeAdminPin').addEventListener('click', () => {
+    const pin = document.getElementById('newAdminPin').value.trim();
+    if (pin.length < 4) return toast('أدخل كلمة سر من 4 أحرف على الأقل');
+    state.settings.adminPinHash = hashPin(pin);
+    saveState(); document.getElementById('newAdminPin').value = ''; toast('تم تحديث كلمة سر الإدارة');
+  });
+
+  document.getElementById('btnExportJson').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `kaswah-backup-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+  });
+
+  document.getElementById('importJsonFile').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const imported = JSON.parse(reader.result);
+        state = { ...defaultState(), ...imported, settings: { ...defaultState().settings, ...(imported.settings || {}) } };
+        saveState(); renderAll(); toast('تم استيراد النسخة الاحتياطية');
+      } catch { toast('ملف JSON غير صالح'); }
+    };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('btnArchiveOrders').addEventListener('click', () => {
+    const keep = state.orders.slice(0, 50);
+    const archived = state.orders.length - keep.length;
+    if (archived <= 0) return toast('لا توجد طلبات قديمة للأرشفة');
+    state.archivedOrdersCount = (state.archivedOrdersCount || 0) + archived;
+    state.orders = keep;
+    saveState(); renderAdmin(); toast(`تمت أرشفة ${archived} طلب`);
+  });
+
+  document.querySelectorAll('[data-ctab]').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-ctab]').forEach(b => b.classList.toggle('active', b === btn));
+    ['menu','orders','loyalty'].forEach(t => document.getElementById('cTab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', btn.dataset.ctab !== t));
+    renderCartBar();
+  }));
+  document.querySelectorAll('[data-rtab]').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-rtab]').forEach(b => b.classList.toggle('active', b === btn));
+    document.getElementById('rTabOrders').classList.toggle('hidden', btn.dataset.rtab !== 'orders');
+    document.getElementById('rTabMenu').classList.toggle('hidden', btn.dataset.rtab !== 'menu');
+  }));
+  document.querySelectorAll('[data-atab]').forEach(btn => btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-atab]').forEach(b => b.classList.toggle('active', b === btn));
+    ['stats','partners','loyalty','security'].forEach(t => document.getElementById('aTab' + t[0].toUpperCase() + t.slice(1)).classList.toggle('hidden', btn.dataset.atab !== t));
+  }));
+
+  function renderAll() {
+    const ann = document.getElementById('announcement');
+    if (state.settings.announcement) { ann.textContent = state.settings.announcement; ann.style.display = 'block'; }
+    else ann.style.display = 'none';
+
+    const promo = document.getElementById('quietPromoCard');
+    if (state.settings.promoMsg) {
+      promo.classList.remove('hidden');
+      promo.innerHTML = `<div class="row" style="justify-content:space-between"><span>✨ ${esc(state.settings.promoMsg)}</span><button class="btn btn-primary btn-sm" onclick="document.getElementById('pickCustomer').click()">اطلب الآن</button></div>`;
+    } else promo.classList.add('hidden');
+
+    ['viewPicker','viewCustomer','viewRestaurant','viewDriver','viewAdmin'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    const btnSwitch = document.getElementById('btnSwitchRole');
+    const roleLabel = document.getElementById('roleLabel');
+
+    if (!session) {
+      document.getElementById('viewPicker').classList.remove('hidden');
+      btnSwitch.classList.add('hidden');
+      roleLabel.textContent = 'مزامنة Supabase + واتساب';
+    } else if (session.role === 'customer') {
+      document.getElementById('viewCustomer').classList.remove('hidden');
+      btnSwitch.classList.remove('hidden');
+      roleLabel.textContent = 'وضع الزبون';
+      renderCustomer();
+    } else if (session.role === 'restaurant') {
+      document.getElementById('viewRestaurant').classList.remove('hidden');
+      btnSwitch.classList.remove('hidden');
+      roleLabel.textContent = 'لوحة المطعم';
+      renderRestaurant();
+    } else if (session.role === 'driver') {
+      document.getElementById('viewDriver').classList.remove('hidden');
+      btnSwitch.classList.remove('hidden');
+      roleLabel.textContent = 'لوحة السائق';
+      renderDriver();
+    } else if (session.role === 'admin') {
+      document.getElementById('viewAdmin').classList.remove('hidden');
+      btnSwitch.classList.remove('hidden');
+      roleLabel.textContent = 'لوحة الإدارة';
+      renderAdmin();
+    }
+    renderCartBar();
+  }
+
+  if (channel) {
+    channel.onmessage = (ev) => {
+      if (ev.data?.type === 'state_updated') {
+        const prevIds = new Set(state.orders.map(o => o.id));
+        state = loadState();
+        const newest = state.orders.find(o => !prevIds.has(o.id) && o.status === 'PENDING_RESTAURANT');
+        if (newest && session?.role === 'restaurant' && newest.restaurantId === session.id) {
+          startAlarm();
+          notifyBrowser('طلب جديد — كسوة ديليفري', `طلب #${newest.code} من ${newest.customerName}`);
+        }
+        renderAll();
+      }
+    };
+  }
+  window.addEventListener('storage', (e) => { if (e.key === STORAGE_KEY) { state = loadState(); renderAll(); } });
+
+  if (sb) {
+    sb.channel('kaswah-orders-realtime')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, () => {
+        pullCloudOrders();
+      })
+      .subscribe((status) => {
+        if (status === 'SUBSCRIBED') setCloudBadge(true, '☁️ متصل لحظياً');
+      });
+  }
+
+  renderAll();
+  pullCloudOrders();
+})();
+</script>
+</body>
+</html>
